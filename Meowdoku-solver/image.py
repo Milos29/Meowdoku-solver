@@ -2,6 +2,7 @@ import time
 
 import pyautogui
 from PIL import Image
+from util import print_matrix, print_cats
 
 """
       WINDOW_LEFT - x-coordinate of the first pixel that belongs to the Google Play Screen
@@ -222,21 +223,6 @@ def get_cat_coords(screenshot: Image, start_box: tuple[int, int], matrix: list[l
                 print(i, j)
                 print("cat color", c)
     return cats
-
-
-def print_matrix(matrix: list[list[int]], n: int) -> None:
-    for i in range(n):
-        for j in range(n):
-            print(f"{matrix[i][j]:3d}", end=" ")
-        print()
-    print()
-
-
-def print_cats(cats: list[tuple[int, int]]) -> None:
-    print("CATS")
-    for cat in cats:
-        print(cat, end=" ")
-    print()
 
 
 def get_matrix(screenshot: Image) -> tuple[list[list[int]], list[tuple[int, int]]]:

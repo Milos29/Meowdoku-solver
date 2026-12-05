@@ -1,9 +1,9 @@
 import image
 import copy
-
+from util import print_matrix
 """
 
-Each column and row and color has exactly on cat in it.
+Each column and row and color has exactly one cat in it.
 There are no 2 cats with Manhattan distance of 2 or less.
 
 After placing cat c, cells marked with x cannot contain a cat anymore:
@@ -32,25 +32,20 @@ def place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
 
     if i >= 0:
         if j > 0:
-            j1 = j - 1
             if i > 0:
-                matrix[i - 1][j1] = -1
-            while j1 >= 0:
+                matrix[i - 1][j - 1] = -1
+            for j1 in range(j - 1, -1, -1):
                 matrix[i][j1] = -1
-                j1 -= 1
 
         if j < n - 1:
-            j1 = j + 1
             if i > 0:
-                matrix[i - 1][j1] = -1
-            while j1 < n:
-                matrix[i][j1] = -1
-                j1 += 1
+                matrix[i - 1][j + 1] = -1
 
-        i1 = i - 1
-        while i1 >= 0:
+            for j1 in range(j + 1, n):
+                matrix[i][j1] = -1
+
+        for i1 in range(i - 1, -1, -1):
             matrix[i1][j] = -1
-            i1 -= 1
 
     if i < n - 1:
         if j > 0:
@@ -59,10 +54,8 @@ def place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
         if j < n - 1:
             matrix[i + 1][j + 1] = -1
 
-        i1 = i + 1
-        while i1 < n:
+        for i1 in range(i + 1, n):
             matrix[i1][j] = -1
-            i1 += 1
 
 
 def can_place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> bool:
@@ -74,44 +67,35 @@ def can_place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> bool:
 
     if i >= 0:
         if j > 0:
-            if i > 0:
-                if matrix[i - 1][j - 1] == -2:
-                    return False
-                if j < n - 1 and matrix[i - 1][j + 1] == -2:
-                    return False
-            j1 = j - 1
-            while j1 >= 0:
+            if i > 0 and matrix[i - 1][j - 1] == -2:
+                return False
+
+            for j1 in range(j - 1, -1, -1):
                 if matrix[i][j1] == -2:
                     return False
-                j1 -= 1
 
         if j < n - 1:
-            j1 = j + 1
-            while j1 < n:
+            if i > 0 and matrix[i - 1][j + 1] == -2:
+                return False
+
+            for j1 in range(j + 1, n):
                 if matrix[i][j1] == -2:
                     return False
-                j1 += 1
 
-        i1 = i - 1
-        while i1 >= 0:
+        for i1 in range(i - 1, -1, -1):
             if matrix[i1][j] == -2:
                 return False
-            i1 -= 1
 
     if i < n - 1:
-        if j > 0:
-            if matrix[i + 1][j - 1] == -2:
-                return False
+        if j > 0 and matrix[i + 1][j - 1] == -2:
+            return False
 
-        if j < n - 1:
-            if matrix[i + 1][j + 1] == -2:
-                return False
+        if j < n - 1 and matrix[i + 1][j + 1] == -2:
+            return False
 
-        i1 = i + 1
-        while i1 < n:
+        for i1 in range(i + 1, n):
             if matrix[i1][j] == -2:
                 return False
-            i1 += 1
 
     return True
 
@@ -124,7 +108,7 @@ def backtracking(matrix: list[list[int]], n: int, m: dict[int, int], row: int, a
     """
     if row == n:
         print("FINAL MATRIX")
-        image.print_matrix(matrix, n)
+        print_matrix(matrix, n)
         return answer
 
     if -2 in matrix[row]:
