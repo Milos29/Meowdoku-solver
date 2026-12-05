@@ -33,6 +33,18 @@ Install the required dependencies using:
 pip install -r requirements.txt
 ```
 
+## Configuration
+
+Screen detection and clicking rely on **hardcoded pixel coordinates and sizes** in `image.py`, calibrated for a specific monitor resolution, DPI scaling, and Google Play Games window position. Before running the solver on a different PC, you will need to update these values to match your setup:
+
+- `WINDOW_LEFT`, `WINDOW_RIGHT` — Horizontal pixel bounds of the game window.
+- `CAT_COUNTER_Y`, `CAT_WIDTH`, `CATS_WHITE_SPACE` — Y-coordinate, width, and spacing of the cat counter icons above the board.
+- `FIRST_TILE_Y` — Starting Y-coordinate used to detect the top-left corner of the puzzle grid.
+- `NEXT_LEVEL_COORD`, `NEXT_LEVEL_COLOR` — Position and RGB color of the "Next Level" button.
+- Click/pixel coordinates inside `go_next_level()` and `skip_ads()` (for closing leaderboards and ads).
+
+> **Tip:** You can use `MODE = 2` in `main.py` (or `pyautogui.displayMousePosition()`) to capture a screenshot and inspect pixel coordinates and RGB values on your screen. Playing offline is also recommended to avoid ads interfering with `skip_ads()`.
+
 ## Usage
 
 Run the solver using:
