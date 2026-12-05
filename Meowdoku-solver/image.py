@@ -3,6 +3,26 @@ import time
 import pyautogui
 from PIL import Image
 
+"""
+      WINDOW_LEFT - x-coordinate of the first pixel that belongs to the Google Play Screen
+     WINDOW_RIGHT - x-coordinate of the last pixel that belongs to the Google Play Screen
+   WINDOW_HCENTER - x-coordinate of the middle of the Google Play Screen
+ CATS_WHITE_SPACE - Number of pixels between cat symbols above
+        CAT_WIDTH - Width of cat symbol above
+ NEXT_LEVEL_COORD - Coordinate that belongs to next level button
+ NEXT_LEVEL_COLOR - Color of the pixel at the above-mentioned coordinate 
+      COLOR_WHITE - Rgb white color
+         EPS_DIFF - Epsilon distance that decides if 2 colors are the same
+        TILE_SIZE - Length of a tile in pixels
+ WHITE_SPACE_SIZE - Length of white space between tiles in pixels
+        TILE_STEP - Distance between two consecutive tiles (from top-left of one to 
+                        top-left of another) in pixels
+FIRST_TILE_CENTER - Coordinates in pixels of the first tile
+    CAT_COUNTER_Y - Y-coordinate in pixels of the place where cat symbols are
+     FIRST_TILE_Y - Starting y-coordinate in pixels for finding top-left corner of the first tile
+"""
+
+
 WINDOW_LEFT = 686
 WINDOW_RIGHT = 1229
 WINDOW_HCENTER = (WINDOW_RIGHT + WINDOW_LEFT) // 2
@@ -15,20 +35,31 @@ EPS_DIFF = 20
 TILE_SIZE = 0
 WHITE_SPACE_SIZE = 0
 TILE_STEP = 0
-FIRST_CAT_TILE_CENTER = (0, 0)
+FIRST_TILE_CENTER = (0, 0)
 CAT_COUNTER_Y = 220
 FIRST_TILE_Y = 270
 
 
-def abs_diff(c1, c2):
+def abs_diff(c1: tuple[int, ...], c2: tuple[int, ...]) -> int:
+    """
+    Returns Manhattan distance of 2 colors in rgb format.
+    """
     return sum(abs(a - b) for a, b in zip(c1, c2))
 
 
-def equals(c1, c2):
+def equals(c1: tuple[int, ...], c2: tuple[int, ...]) -> bool:
+    """
+    Returns if Manhattan distance of 2 colors is less or equal to defined epsilon value.
+    """
     return abs_diff(c1, c2) <= EPS_DIFF
 
 
-def go_while_not(screenshot, color, x_start, x_step, y_start, y_step):
+def go_while_not(screenshot: Image, color: tuple[int, ...], x_start: int, x_step: int,
+                 y_start: int, y_step: int) -> tuple[int, int]:
+    """
+    Returns first pixel that doesn't have given color, while starting from _start field
+    and going using given steps.
+    """
     c = (-100, -100, -100)
     x_start -= x_step
     y_start -= y_step
@@ -39,15 +70,30 @@ def go_while_not(screenshot, color, x_start, x_step, y_start, y_step):
     return x_start, y_start
 
 
-def go_while_not_h(screenshot, color, x_start, x_step, y_start):
+def go_while_not_h(screenshot: Image, color: tuple[int, ...], x_start: int,
+                   x_step: int, y_start: int) -> int:
+    """
+    Returns x-coordinate of the first pixel that doesn't have given color, while starting from _start field
+    and going horizontally.
+    """
     return go_while_not(screenshot, color, x_start, x_step, y_start, 0)[0]
 
 
-def go_while_not_v(screenshot, color, x_start, y_start, y_step):
+def go_while_not_v(screenshot: Image, color: tuple[int, ...], x_start: int,
+                   y_start: int, y_step: int) -> int:
+    """
+    Returns y-coordinate of the first pixel that doesn't have given color, while starting from _start field
+    and going vertically.
+    """
     return go_while_not(screenshot, color, x_start, 0, y_start, y_step)[1]
 
 
-def go_while(screenshot, color, x_start, x_step, y_start, y_step):
+def go_while(screenshot: Image, color: tuple[int, ...], x_start: int, x_step: int,
+             y_start: int, y_step: int) -> tuple[int, int]:
+    """
+    Returns first pixel that has given color, while starting from _start field
+    and going using given steps.
+    """
     c = color
     x_start -= x_step
     y_start -= y_step
@@ -58,15 +104,27 @@ def go_while(screenshot, color, x_start, x_step, y_start, y_step):
     return x_start, y_start
 
 
-def go_while_h(screenshot, color, x_start, x_step, y_start):
+def go_while_h(screenshot: Image, color: tuple[int, ...], x_start: int, x_step: int, y_start: int) -> int:
+    """
+    Returns x-coordinate of the first pixel that has given color, while starting from _start field
+    and going horizontally.
+    """
     return go_while(screenshot, color, x_start, x_step, y_start, 0)[0]
 
 
-def go_while_v(screenshot, color, x_start, y_start, y_step):
+def go_while_v(screenshot: Image, color: tuple[int, ...], x_start: int, y_start: int, y_step: int) -> int:
+    """
+    Returns y-coordinate of the first pixel that has given color, while starting from _start field
+    and going vertically.
+    """
     return go_while(screenshot, color, x_start, 0, y_start, y_step)[1]
 
 
-def get_number_of_cats(screenshot):
+def get_number_of_cats(screenshot: Image) -> int:
+    """
+    Returns detected number of cats.
+    It's calculated as the length of the space for cat symbols divided by cat symbol length.
+    """
     px_step = 2
     x_right = go_while_not_h(screenshot, COLOR_WHITE, WINDOW_RIGHT, -px_step, CAT_COUNTER_Y)
     x_left = go_while_not_h(screenshot, COLOR_WHITE, WINDOW_LEFT, px_step, CAT_COUNTER_Y)
@@ -76,7 +134,11 @@ def get_number_of_cats(screenshot):
     return cats
 
 
-def go_next_level():
+def go_next_level() -> None:
+    """
+    Waits until it detects that the pop-up for next level has appearred and then presses it to go to next level.
+    During the wait it also clicks some pixel so leaderboard that appears before it also disappears.
+    """
     while True:
         time.sleep(0.5)
         pyautogui.click(1182, 77)
@@ -93,7 +155,16 @@ def go_next_level():
     pyautogui.click(720, 140, )
 
 
-def skip_ads():
+def skip_ads() -> None:
+    """
+    Detects that an add is playing after going to next level and presses some
+    pixels in top right and top left of the screen. It doesn't work for every
+    ad as it doesn't detect places that should be clicked, but just clicks
+    fixed ones. It can open ads instead of closing them.
+
+    It's better if game is played while offline, so that ads don't
+    waste time.
+    """
     while True:
         screenshot = pyautogui.screenshot()
         c = screenshot.getpixel((1120, 982))
@@ -106,7 +177,10 @@ def skip_ads():
         time.sleep(0.3)
 
 
-def get_tile_and_white_line_size(screenshot):
+def get_tile_and_white_line_size(screenshot: Image) -> None:
+    """
+    Sets the tile size and while space between them in pixels.
+    """
     px_step = 2
     y = FIRST_TILE_Y
 
@@ -121,14 +195,21 @@ def get_tile_and_white_line_size(screenshot):
     print(f"TILE SIZE {TILE_SIZE} px WITH {WHITE_SPACE_SIZE} px LINES BETWEEN TILES")
 
 
-def color_index(colors, c):
+def color_index(colors: list[tuple[int, ...]], c: tuple[int, ...]) -> int:
+    """
+    Returns index of the color or -1 if it's not in the list.
+    """
     for i in range(len(colors)):
         if equals(c, colors[i]):
             return i
     return -1
 
 
-def get_cat_coords(screenshot, start_box, matrix, tile_step, n, colors):
+def get_cat_coords(screenshot: Image, start_box: tuple[int, int], matrix: list[list[int]],
+                   tile_step: int, n: int, colors: list[tuple[int, ...]]) -> list[tuple[int, int]]:
+    """
+    Returns list of coordinates of preplaced cats.
+    """
     cats = []
     print("CATS FINDER")
     for i in range(n):
@@ -143,7 +224,7 @@ def get_cat_coords(screenshot, start_box, matrix, tile_step, n, colors):
     return cats
 
 
-def print_matrix(matrix, n):
+def print_matrix(matrix: list[list[int]], n: int) -> None:
     for i in range(n):
         for j in range(n):
             print(f"{matrix[i][j]:3d}", end=" ")
@@ -151,14 +232,17 @@ def print_matrix(matrix, n):
     print()
 
 
-def print_cats(cats):
+def print_cats(cats: list[tuple[int, int]]) -> None:
     print("CATS")
     for cat in cats:
         print(cat, end=" ")
     print()
 
 
-def get_matrix(screenshot):
+def get_matrix(screenshot: Image) -> (list[list[int]], list[tuple[int, int]]):
+    """
+    Returns matrix and list of cats detected in the screenshot.
+    """
     px_step = 2
     y = FIRST_TILE_Y
     x = go_while_not_h(screenshot, COLOR_WHITE, WINDOW_LEFT, px_step, y)
@@ -193,9 +277,9 @@ def get_matrix(screenshot):
             matrix[i][j] = ind
 
     half_tile_size = TILE_SIZE // 2
-    global FIRST_CAT_TILE_CENTER
-    FIRST_CAT_TILE_CENTER = (x_left + half_tile_size, y_left + half_tile_size)
-    cats = get_cat_coords(screenshot, FIRST_CAT_TILE_CENTER, matrix, TILE_STEP, n, colors)
+    global FIRST_TILE_CENTER
+    FIRST_TILE_CENTER = (x_left + half_tile_size, y_left + half_tile_size)
+    cats = get_cat_coords(screenshot, FIRST_TILE_CENTER, matrix, TILE_STEP, n, colors)
 
     print_matrix(matrix, n)
     print_cats(cats)
@@ -203,18 +287,22 @@ def get_matrix(screenshot):
     return matrix, cats
 
 
-def take_screenshot(name="screenshot3.png"):
-    f = 1
-    if f == 1:
-        screenshot = pyautogui.screenshot()
-        screenshot.save(name)
-    else:
-        screenshot = Image.open(name)
+def take_screenshot(name: str = "screenshot3.png") -> Image:
+    """
+    Returns the screenshot taken and saves the image.
+    It also saves it, but it's only used for debugging purposes, so saving can be removed.
+    """
+    screenshot = pyautogui.screenshot()
+    screenshot.save(name)
+
     return screenshot
 
 
-def play_solution(answer):
+def play_solution(answer: list[tuple[int, int]]) -> None:
+    """
+    Clicks the fields in the given list of them.
+    """
     for i, j in answer:
-        x, y = FIRST_CAT_TILE_CENTER[0] + j * TILE_STEP, FIRST_CAT_TILE_CENTER[1] + i * TILE_STEP
+        x, y = FIRST_TILE_CENTER[0] + j * TILE_STEP, FIRST_TILE_CENTER[1] + i * TILE_STEP
         pyautogui.click(x, y, 2, 0.05)
         time.sleep(0.1)
