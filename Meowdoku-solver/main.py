@@ -26,7 +26,7 @@ def f():
             time.sleep(4.5)
 
     else:
-        s = image.take_screenshot("screenshot.png")
+        s = image.take_screenshot("screenshot.png", True)
         print(s.getpixel((1120, 982)))
 
 

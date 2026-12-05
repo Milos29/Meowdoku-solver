@@ -1,7 +1,7 @@
 import time
 
 import pyautogui
-from PIL import Image
+from PIL.Image import Image
 from util import print_matrix, print_cats
 
 """
@@ -17,12 +17,15 @@ from util import print_matrix, print_cats
         TILE_SIZE - Length of a tile in pixels
  WHITE_SPACE_SIZE - Length of white space between tiles in pixels
         TILE_STEP - Distance between two consecutive tiles (from top-left of one to 
-                        top-left of another) in pixels
+                    top-left of another) in pixels
 FIRST_TILE_CENTER - Coordinates in pixels of the first tile
     CAT_COUNTER_Y - Y-coordinate in pixels of the place where cat symbols are
      FIRST_TILE_Y - Starting y-coordinate in pixels for finding top-left corner of the first tile
+      IS_AD_COORD - Coordinate of pixel used to check if an ad is playing
+      IS_AD_COLOR - Color of the pixel used to check if an ad is playing
+        AD_COORDS - List of coordinates to click to skip an ad when its playing
+   SKIP_LDB_COORD - Coordinate of a pixel pressed to skip leaderboard pop-up
 """
-
 
 WINDOW_LEFT = 686
 WINDOW_RIGHT = 1229
@@ -39,6 +42,10 @@ TILE_STEP = 0
 FIRST_TILE_CENTER = (0, 0)
 CAT_COUNTER_Y = 220
 FIRST_TILE_Y = 270
+IS_AD_COORD = (1120, 982)
+IS_AD_COLOR = (247, 242, 239)
+AD_COORDS = [(720, 69), (728, 69), (1202, 73), (1208, 73)]
+SKIP_LDB_COORD = (1182, 77)
 
 
 def abs_diff(c1: tuple[int, ...], c2: tuple[int, ...]) -> int:
@@ -137,12 +144,12 @@ def get_number_of_cats(screenshot: Image) -> int:
 
 def go_next_level() -> None:
     """
-    Waits until it detects that the pop-up for next level has appearred and then presses it to go to next level.
+    Waits until it detects that the pop-up for next level has appeared and then presses it to go to next level.
     During the wait it also clicks some pixel so leaderboard that appears before it also disappears.
     """
     while True:
         time.sleep(0.5)
-        pyautogui.click(1182, 77)
+        pyautogui.click(SKIP_LDB_COORD)
         screenshot = pyautogui.screenshot()
         c = screenshot.getpixel(NEXT_LEVEL_COORD)
         # print(c)
@@ -151,14 +158,11 @@ def go_next_level() -> None:
 
     pyautogui.click(NEXT_LEVEL_COORD)
     time.sleep(1)
-    pyautogui.click(700, 140)
-    time.sleep(0.5)
-    pyautogui.click(720, 140, )
 
 
 def skip_ads() -> None:
     """
-    Detects that an add is playing after going to next level and presses some
+    Detects that an ad is playing after going to next level and presses some
     pixels in top right and top left of the screen. It doesn't work for every
     ad as it doesn't detect places that should be clicked, but just clicks
     fixed ones. It can open ads instead of closing them.
@@ -168,19 +172,17 @@ def skip_ads() -> None:
     """
     while True:
         screenshot = pyautogui.screenshot()
-        c = screenshot.getpixel((1120, 982))
-        if equals(c, (247, 242, 239)):
+        c = screenshot.getpixel(IS_AD_COORD)
+        if equals(c, IS_AD_COLOR):
             break
-        pyautogui.click(720, 69)
-        pyautogui.click(728, 69)
-        pyautogui.click(1202, 73)
-        pyautogui.click(1208, 73)
+        for coord in AD_COORDS:
+            pyautogui.click(coord)
         time.sleep(0.3)
 
 
 def get_tile_and_white_line_size(screenshot: Image) -> None:
     """
-    Sets the tile size and while space between them in pixels.
+    Sets the tile size and white space between them in pixels.
     """
     px_step = 2
     y = FIRST_TILE_Y
@@ -273,14 +275,10 @@ def get_matrix(screenshot: Image) -> tuple[list[list[int]], list[tuple[int, int]
     return matrix, cats
 
 
-def take_screenshot(name: str = "screenshot3.png") -> Image:
-    """
-    Returns the screenshot taken and saves the image.
-    It also saves it, but it's only used for debugging purposes, so saving can be removed.
-    """
+def take_screenshot(name: str = "screenshot.png", shouldSave: bool = False) -> Image:
     screenshot = pyautogui.screenshot()
-    screenshot.save(name)
-
+    if shouldSave:
+        screenshot.save(name)
     return screenshot
 
 

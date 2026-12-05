@@ -1,4 +1,3 @@
-import image
 import copy
 from util import print_matrix
 """
@@ -264,7 +263,7 @@ def solve(matrix: list[list[int]], cats: list[tuple[int, int]]) -> list[tuple[in
     placed = []
     eliminate(matrix, n, placed)
     print("Matrix after eliminating")
-    image.print_matrix(matrix, n)
+    print_matrix(matrix, n)
     print("Placed cats", placed)
 
     answer = backtracking(matrix, n, m, 0, placed)
