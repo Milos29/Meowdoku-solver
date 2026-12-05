@@ -34,7 +34,7 @@ def place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
         if j > 0:
             j1 = j - 1
             if i > 0:
-                matrix[i][j1] = -1
+                matrix[i - 1][j1] = -1
             while j1 >= 0:
                 matrix[i][j1] = -1
                 j1 -= 1

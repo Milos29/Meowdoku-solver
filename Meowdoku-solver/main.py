@@ -11,8 +11,6 @@ def f():
     if MODE == 1:
         while True:
             s = image.take_screenshot()
-            image.get_number_of_cats(s)
-            image.get_tile_and_white_line_size(s)
             matrix, cats = image.get_matrix(s)
             answer = solver.solve(matrix, cats)
 
@@ -28,7 +26,7 @@ def f():
             time.sleep(4.5)
 
     else:
-        s = image.take_screenshot("slika.png")
+        s = image.take_screenshot("screenshot.png")
         print(s.getpixel((1120, 982)))
 
 

@@ -239,7 +239,7 @@ def print_cats(cats: list[tuple[int, int]]) -> None:
     print()
 
 
-def get_matrix(screenshot: Image) -> (list[list[int]], list[tuple[int, int]]):
+def get_matrix(screenshot: Image) -> tuple[list[list[int]], list[tuple[int, int]]]:
     """
     Returns matrix and list of cats detected in the screenshot.
     """
