@@ -5,26 +5,27 @@ import keyboard
 import multiprocessing
 
 MODE = 1
-NO_ADS = True
+
 
 def f():
     if MODE == 1:
-
         while True:
             s = image.take_screenshot()
             image.get_number_of_cats(s)
             image.get_tile_and_white_line_size(s)
             matrix, cats = image.get_matrix(s)
-            answer = solver.solve1(matrix, cats)
+            answer = solver.solve(matrix, cats)
+
+            if answer is None:
+                print("Couldn't find a solution.")
+                break
+
             image.play_solution(answer)
             time.sleep(1)
             image.go_next_level()
             time.sleep(1)
-            if NO_ADS:
-                time.sleep(4.5)
-            else:
-                image.skip_ads()
-                time.sleep(5)
+            image.skip_ads()
+            time.sleep(4.5)
 
     else:
         s = image.take_screenshot("slika.png")

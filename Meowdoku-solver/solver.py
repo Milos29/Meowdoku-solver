@@ -1,8 +1,33 @@
 import image
 import copy
 
+"""
 
-def place_cat(matrix, n, i, j):
+Each column and row and color has exactly on cat in it.
+There are no 2 cats with Manhattan distance of 2 or less.
+
+After placing cat c, cells marked with x cannot contain a cat anymore:
+. . . x . . .
+. . . x . . .
+. . x x x . .
+x x x c x x x
+. . x x x . .
+. . . x . . .
+. . . x . . .
+
+
+In a matrix, values correspond to:
+   -2   - placed cat
+   -1   - cell a cat cannot be placed on
+i, i>=0 - empty cell of color i that can be occupied by a cat 
+"""
+
+
+def place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
+    """
+    Places a cat at given coordinates (i, j) and invalidates tiles that cannot
+    hold a cat anymore.
+    """
     matrix[i][j] = -2
 
     if i >= 0:
@@ -40,7 +65,10 @@ def place_cat(matrix, n, i, j):
             i1 += 1
 
 
-def can_place_cat(matrix, n, i, j):
+def can_place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> bool:
+    """
+    Checks if a cat can be placed at given coordinates (i, j).
+    """
     if matrix[i][j] < 0:
         return False
 
@@ -88,7 +116,12 @@ def can_place_cat(matrix, n, i, j):
     return True
 
 
-def backtracking(matrix, n, m, row, answer):
+def backtracking(matrix: list[list[int]], n: int, m: dict[int, int], row: int, answer: list[tuple[int, int]]) \
+        -> list[tuple[int, int]] | None:
+    """
+    Returns a matrix that follows all the puzzle's rules
+    or None if the solution doesn't exist
+    """
     if row == n:
         print("FINAL MATRIX")
         image.print_matrix(matrix, n)
@@ -116,7 +149,12 @@ def backtracking(matrix, n, m, row, answer):
     return None
 
 
-def solve(matrix, cats):
+def solve_slow(matrix: list[list[int]], cats: list[tuple[int, int]]) -> list[tuple[int, int]] | None:
+    """
+    Returns a list of cats to place to complete the puzzle
+    or None if the solution doesn't exist.
+    Only uses backtracking.
+    """
     n = len(matrix)
     m = {}
     print("SOLVING")
@@ -130,7 +168,7 @@ def solve(matrix, cats):
     return answer
 
 
-def invalidate_row_except_color(matrix, n, row, color):
+def invalidate_row_except_color(matrix: list[list[int]], n: int, row: int, color: int) -> bool:
     changed = False
     for i in range(n):
         if matrix[row][i] != color and matrix[row][i] != -1:
@@ -139,7 +177,7 @@ def invalidate_row_except_color(matrix, n, row, color):
     return changed
 
 
-def invalidate_column_except_color(matrix, n, column, color):
+def invalidate_column_except_color(matrix: list[list[int]], n: int, column: int, color: int) -> bool:
     changed = False
     for i in range(n):
         if matrix[i][column] != color and matrix[i][column] != -1:
@@ -148,7 +186,7 @@ def invalidate_column_except_color(matrix, n, column, color):
     return changed
 
 
-def invalidate_color_except_row(matrix, row, tiles):
+def invalidate_color_except_row(matrix: list[list[int]], row: int, tiles: list[tuple[int, int]]) -> bool:
     changed = False
     for tile in tiles:
         if tile[0] != row and matrix[tile[0]][tile[1]] != -1:
@@ -157,7 +195,7 @@ def invalidate_color_except_row(matrix, row, tiles):
     return changed
 
 
-def invalidate_color_except_column(matrix, column, tiles):
+def invalidate_color_except_column(matrix: list[list[int]], column: int, tiles: list[tuple[int, int]]) -> bool:
     changed = False
     for tile in tiles:
         if tile[1] != column and matrix[tile[0]][tile[1]] != -1:
@@ -166,7 +204,12 @@ def invalidate_color_except_column(matrix, column, tiles):
     return changed
 
 
-def eliminate_tiles(matrix, n, tiles, placed, color):
+def eliminate_color(matrix: list[list[int]], n: int, tiles: list[tuple[int, int]],
+                    placed: list[tuple[int, int]], color: int) -> bool:
+    """
+    Invalidates fields and places obvious cats if it detects them.
+    Only for certain color
+    """
     if len(tiles) == 1:
         placed.append(tiles[0])
         place_cat(matrix, n, *tiles[0])
@@ -193,17 +236,20 @@ def eliminate_tiles(matrix, n, tiles, placed, color):
     for i in range(n):
         c = columns[i]
         if c == n:
-            changed +=invalidate_color_except_column(matrix, i, tiles)
+            changed += invalidate_color_except_column(matrix, i, tiles)
         if c == nt:
-            changed+=invalidate_column_except_color(matrix, n, i, color)
+            changed += invalidate_column_except_color(matrix, n, i, color)
 
     return changed != 0
 
 
-def eliminate(matrix, n, placed):
-    changed = True
-    while changed:
-        changed = False
+def eliminate(matrix: list[list[int]], n: int, placed: list[tuple[int, int]]) -> None:
+    """
+    Invalidates fields and places obvious cats if it detects them.
+    """
+    changed = 1
+    while changed > 0:
+        changed = 0
         color_to_tiles = {}
 
         for i in range(n):
@@ -213,10 +259,15 @@ def eliminate(matrix, n, placed):
                     color_to_tiles[color] = color_to_tiles.get(color, []) + [(i, j)]
 
         for color in sorted(color_to_tiles.keys(), key=lambda x: len(color_to_tiles[x])):
-            changed = eliminate_tiles(matrix, n, color_to_tiles[color], placed, color) or changed
+            changed += eliminate_color(matrix, n, color_to_tiles[color], placed, color)
 
 
-def solve1(matrix, cats):
+def solve(matrix: list[list[int]], cats: list[tuple[int, int]]) -> list[tuple[int, int]] | None:
+    """
+    Returns a list of cats to place to complete the puzzle
+    or None if the solution doesn't exist.
+    Invalidates fields and places obvious cats if it detects them and then does backtracking.
+    """
     n = len(matrix)
     m = {}
 
