@@ -217,3 +217,4 @@ def play_solution(answer):
     for i, j in answer:
         x, y = FIRST_CAT_TILE_CENTER[0] + j * TILE_STEP, FIRST_CAT_TILE_CENTER[1] + i * TILE_STEP
         pyautogui.click(x, y, 2, 0.05)
+        time.sleep(0.1)
