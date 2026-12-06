@@ -27,7 +27,7 @@ def f():
 
     else:
         s = image.take_screenshot("screenshot.png", True)
-        print(s.getpixel((1120, 982)))
+        print(s.getpixel((862, 996)))
 
 
 def main():

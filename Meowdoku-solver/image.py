@@ -5,26 +5,28 @@ from PIL.Image import Image
 from util import print_matrix, print_cats
 
 """
-      WINDOW_LEFT - x-coordinate of the first pixel that belongs to the Google Play Screen
-     WINDOW_RIGHT - x-coordinate of the last pixel that belongs to the Google Play Screen
-   WINDOW_HCENTER - x-coordinate of the middle of the Google Play Screen
- CATS_WHITE_SPACE - Number of pixels between cat symbols above
-        CAT_WIDTH - Width of cat symbol above
- NEXT_LEVEL_COORD - Coordinate that belongs to next level button
- NEXT_LEVEL_COLOR - Color of the pixel at the above-mentioned coordinate 
-      COLOR_WHITE - Rgb white color
-         EPS_DIFF - Epsilon distance that decides if 2 colors are the same
-        TILE_SIZE - Length of a tile in pixels
- WHITE_SPACE_SIZE - Length of white space between tiles in pixels
-        TILE_STEP - Distance between two consecutive tiles (from top-left of one to 
-                    top-left of another) in pixels
-FIRST_TILE_CENTER - Coordinates in pixels of the first tile
-    CAT_COUNTER_Y - Y-coordinate in pixels of the place where cat symbols are
-     FIRST_TILE_Y - Starting y-coordinate in pixels for finding top-left corner of the first tile
-      IS_AD_COORD - Coordinate of pixel used to check if an ad is playing
-      IS_AD_COLOR - Color of the pixel used to check if an ad is playing
-        AD_COORDS - List of coordinates to click to skip an ad when its playing
-   SKIP_LDB_COORD - Coordinate of a pixel pressed to skip leaderboard pop-up
+        WINDOW_LEFT - x-coordinate of the first pixel that belongs to the Google Play Screen
+       WINDOW_RIGHT - x-coordinate of the last pixel that belongs to the Google Play Screen
+     WINDOW_HCENTER - x-coordinate of the middle of the Google Play Screen
+   CATS_WHITE_SPACE - Number of pixels between cat symbols above
+          CAT_WIDTH - Width of cat symbol above
+   NEXT_LEVEL_COORD - Coordinate that belongs to next level button
+   NEXT_LEVEL_COLOR - Color of the pixel at the above-mentioned coordinate 
+        COLOR_WHITE - Rgb white color
+           EPS_DIFF - Epsilon distance that decides if 2 colors are the same
+          TILE_SIZE - Length of a tile in pixels
+   WHITE_SPACE_SIZE - Length of white space between tiles in pixels
+          TILE_STEP - Distance between two consecutive tiles (from top-left of one to 
+                      top-left of another) in pixels
+  FIRST_TILE_CENTER - Coordinates in pixels of the first tile
+      CAT_COUNTER_Y - Y-coordinate in pixels of the place where cat symbols are
+       FIRST_TILE_Y - Starting y-coordinate in pixels for finding top-left corner of the first tile
+        IS_AD_COORD - Coordinate of pixel used to check if an ad is playing
+        IS_AD_COLOR - Color of the pixel used to check if an ad is playing
+          AD_COORDS - List of coordinates to click to skip an ad when its playing
+     SKIP_LDB_COORD - Coordinate of a pixel pressed to skip leaderboard pop-up
+SKIP_GLD_FISH_COORD - Coordinate of a pixel checked and press to skip golden fish level
+SKIP_GLD_FISH_COLOR - Color of a pixel checked to skip golden fish level
 """
 
 WINDOW_LEFT = 686
@@ -46,6 +48,8 @@ IS_AD_COORD = (1120, 982)
 IS_AD_COLOR = (247, 242, 239)
 AD_COORDS = [(720, 69), (728, 69), (1202, 73), (1208, 73)]
 SKIP_LDB_COORD = (1182, 77)
+SKIP_GLD_FISH_COORD = (862, 996)
+SKIP_GLD_FISH_COLOR = (255, 252, 127)
 
 
 def abs_diff(c1: tuple[int, ...], c2: tuple[int, ...]) -> int:
@@ -155,9 +159,15 @@ def go_next_level() -> None:
         # print(c)
         if equals(c, NEXT_LEVEL_COLOR):
             break
-
-    pyautogui.click(NEXT_LEVEL_COORD)
-    time.sleep(1)
+    time.sleep(0.5)
+    screenshot = pyautogui.screenshot()
+    g = screenshot.getpixel(SKIP_GLD_FISH_COORD)
+    if equals(g, SKIP_GLD_FISH_COLOR):
+        pyautogui.click(SKIP_GLD_FISH_COORD)
+        print("Skipped Golden Fish")
+    else:
+        pyautogui.click(NEXT_LEVEL_COORD)
+    time.sleep(1.5)
 
 
 def skip_ads() -> None:

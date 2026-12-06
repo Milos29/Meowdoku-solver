@@ -1,5 +1,6 @@
 import copy
 from util import print_matrix
+
 """
 
 Each column and row and color has exactly one cat in it.
@@ -211,6 +212,7 @@ def eliminate_color(matrix: list[list[int]], n: int, tiles: list[tuple[int, int]
 
     for i in range(n):
         r = rows[i]
+
         if r == n:
             changed += invalidate_color_except_row(matrix, i, tiles)
         if r == nt:
@@ -218,6 +220,7 @@ def eliminate_color(matrix: list[list[int]], n: int, tiles: list[tuple[int, int]
 
     for i in range(n):
         c = columns[i]
+
         if c == n:
             changed += invalidate_color_except_column(matrix, i, tiles)
         if c == nt:

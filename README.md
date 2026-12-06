@@ -48,6 +48,7 @@ Screen detection and clicking rely on **hardcoded pixel coordinates and sizes** 
 - `NEXT_LEVEL_COORD`, `NEXT_LEVEL_COLOR` — Position and RGB color of the "Next Level" button.
 - `SKIP_LDB_COORD` — Coordinate clicked to dismiss the leaderboard popup.
 - `IS_AD_COORD`, `IS_AD_COLOR`, `AD_COORDS` — Pixel check and click coordinates used to detect and close ads.
+- `SKIP_GLD_FISH_COORD`, `SKIP_GLD_FISH_COLOR` — Pixel check and click coordinates used to detect and skip golden fish levels.
 
 > **Tip:** You can set `MODE = 2` in `main.py` to save a screenshot (`screenshot.png`) and inspect coordinates/RGB colors for your screen. Playing offline is also recommended so ads don't interrupt or waste time.
 
