@@ -1,4 +1,6 @@
 import copy
+
+import util
 from util import print_matrix
 
 """
@@ -56,6 +58,16 @@ def place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
 
         for i1 in range(i + 1, n):
             matrix[i1][j] = -1
+
+
+def place_starting_cat(matrix: list[list[int]], n: int, i: int, j: int) -> None:
+    color = matrix[i][j]
+    place_cat(matrix, n, i, j)
+
+    for r in range(n):
+        for c in range(n):
+            if matrix[r][c] == color:
+                matrix[r][c] = -1
 
 
 def can_place_cat(matrix: list[list[int]], n: int, i: int, j: int) -> bool:
@@ -260,7 +272,7 @@ def solve(matrix: list[list[int]], cats: list[tuple[int, int]]) -> list[tuple[in
     print("SOLVING")
     for cat in cats:
         cat_color = matrix[cat[0]][cat[1]]
-        place_cat(matrix, n, *cat)
+        place_starting_cat(matrix, n, *cat)
         m[cat_color] = 1
 
     placed = []

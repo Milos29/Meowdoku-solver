@@ -42,8 +42,8 @@ TILE_SIZE = 0
 WHITE_SPACE_SIZE = 0
 TILE_STEP = 0
 FIRST_TILE_CENTER = (0, 0)
-CAT_COUNTER_Y = 220
-FIRST_TILE_Y = 270
+CAT_COUNTER_Y = 270
+FIRST_TILE_Y = 300
 IS_AD_COORD = (1120, 982)
 IS_AD_COLOR = (247, 242, 239)
 AD_COORDS = [(720, 69), (728, 69), (1202, 73), (1208, 73)]
@@ -285,7 +285,7 @@ def get_matrix(screenshot: Image) -> tuple[list[list[int]], list[tuple[int, int]
     return matrix, cats
 
 
-def take_screenshot(name: str = "screenshot.png", shouldSave: bool = False) -> Image:
+def take_screenshot(name: str = "screenshot.png", shouldSave: bool = True) -> Image:
     screenshot = pyautogui.screenshot()
     if shouldSave:
         screenshot.save(name)
